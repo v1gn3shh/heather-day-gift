@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9eced">
+<title>A little something for you ♡</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:light;--ink:#383848;--red:#993e43;--paper:#fffaeb}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:28px 16px;background-color:#e9edef;background-image:repeating-linear-gradient(0deg,transparent 0 13px,#748fa424 13px 26px),repeating-linear-gradient(90deg,transparent 0 13px,#748fa424 13px 26px);color:var(--ink);font-family:"Courier Prime","Courier New",monospace}
+main{position:relative;isolation:isolate;width:min(100%,570px);padding:30px 36px 25px;text-align:center;background:var(--paper);border:1px solid #aeaa98;box-shadow:4px 5px 0 #e5dfce,5px 6px 0 #b0ad9e,8px 13px 25px #39475324}
+main:before{content:"";position:absolute;inset:9px;border:1px dashed #c8bda5;z-index:-1;pointer-events:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;color:var(--red);font-size:13px;letter-spacing:.11em;font-weight:bold}
+.postmark{display:flex;align-items:center;gap:10px}.stamp{display:grid;place-items:center;background:#f3e4d2;border:3px dotted var(--paper);outline:1px solid #ddcaba;width:38px;height:44px;font:25px Georgia;color:var(--red);transform:rotate(7deg)}
+h1{font-family:"DM Serif Text",Georgia,serif;font-size:clamp(40px,8vw,66px);font-weight:normal;letter-spacing:-.055em;line-height:.99;margin:27px 0 2px}h1 em{font-weight:normal;color:var(--red)}
+.stage{display:block;position:relative;width:min(100%,390px);margin:0 auto;aspect-ratio:1.45}
+.stage{perspective:680px}
+.stage::before{content:"";position:absolute;left:25%;top:80%;width:52%;height:9%;border-radius:50%;background:radial-gradient(ellipse,#77634752,transparent 70%);transform:translateX(var(--shadow-x,2px)) rotate(-3deg);transition:transform .2s ease-out}
+.stage.letter::before{opacity:0}
+.figure{position:absolute;inset:0;transform-origin:50% 74%;transform:rotateX(var(--pitch,3deg)) rotateY(var(--yaw,-4deg));transition:transform .2s ease-out}
+@media(prefers-reduced-motion:no-preference){.revealed .art{animation:rise .55s cubic-bezier(.22,.7,.28,1)}@keyframes rise{from{transform:translateY(13px) scale(.94);opacity:.25}to{transform:none;opacity:1}}}
+@media(prefers-reduced-motion:reduce){.figure{transform:none;transition:none}}
+.art{width:100%;height:100%;display:block;image-rendering:pixelated}
+button{color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #3c6885;outline-offset:4px}
+.hit{position:absolute;inset:0;border:0;background:transparent}.heart{inset:47% 23% auto auto;width:16%;height:27%;border-radius:50%}
+.caption{font-size:14px;line-height:1.5;margin:3px 0 15px}
+.action{background:var(--red);color:#fff7e5;font: bold 15px "Courier New",monospace;letter-spacing:.02em;border:1px solid #663235;padding:13px 25px;box-shadow:3px 3px 0 #d4bcb0;border-radius:3px}.action:hover{background:#803238}.action:active{transform:translate(1px,1px)}
+footer{margin:25px auto 0;display:flex;align-items:center;gap:12px;justify-content:center;color:#91625e;font-size:12px;letter-spacing:.08em}footer:before,footer:after{content:"";flex:1;border-top:1px dashed #ccbfa8}
+.note{position:absolute;inset:3% 1%;display:grid;align-content:center;justify-items:center;padding:16px 20px;background:#fff4d9;box-shadow:2px 5px 9px #44391d27;transform:rotate(-2deg);border:1px solid #d9c7a2}.note b{font-size:19px;color:var(--red)}.note p{font:italic clamp(19px,4.5vw,26px)/1.22 Georgia,serif;margin:8px 0}.note small{font-size:13px;color:var(--red)}
+@media(max-width:430px){main{padding:23px 22px}h1{margin-top:24px}header{font-size:12px}.caption{font-size:13px}}
+</style></head>
+<body><main>
+<header><span class="postmark">♡ &nbsp;HEATHER DAY</span><span class="stamp" aria-hidden="true">♥</span></header>
+<h1 id="title">A little something<br><em>for you.</em></h1>
+<div class="stage">
+<div class="figure"><canvas id="art" class="art" width="240" height="166" aria-hidden="true"></canvas>
+<button id="hit" class="hit" aria-label="Unwrap your present"></button></div>
+<div class="note" id="note" hidden><b>hey, you ♡</b><p>I wish I could give you my sweater in person. So I made you one you can keep.</p><small>happy december 3rd ♥</small></div>
+</div>
+<p class="caption" id="caption" aria-live="polite">I wrapped this one just for you.</p>
+<button class="action" id="action">Unwrap my gift</button>
+<footer>DECEMBER 03</footer>
+</main>
+<script>
+const canvas=document.querySelector('#art'), ctx=canvas.getContext('2d');
+const action=document.querySelector('#action'), hit=document.querySelector('#hit'), note=document.querySelector('#note');
+let state='wrapped', busy=false;
+const stage=document.querySelector('.stage');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function tilt(event){
+ if(reducedMotion.matches || state==='note')return;
+ const rect=stage.getBoundingClientRect();
+ const x=Math.max(-1,Math.min(1,2*(event.clientX-rect.left)/rect.width-1));
+ const y=Math.max(-1,Math.min(1,2*(event.clientY-rect.top)/rect.height-1));
+ stage.style.setProperty('--yaw',x*10+'deg');
+ stage.style.setProperty('--pitch',2-y*7+'deg');
+ stage.style.setProperty('--shadow-x',-x*7+'px');
+}
+function settle(){
+ for(const prop of ['--pitch','--yaw','--shadow-x'])stage.style.removeProperty(prop)
+}
+stage.addEventListener('pointermove',tilt);
+stage.addEventListener('pointerdown',tilt);
+stage.addEventListener('pointerleave',settle);
+stage.addEventListener('pointercancel',settle);
+stage.addEventListener('pointerup',event=>{if(event.pointerType==='touch')settle()});
+function poly(points,color,outline){
+  ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  if(outline){ctx.strokeStyle=outline;ctx.lineWidth=1.5;ctx.stroke()}
+}
+function line(x,y,a,b,color,width=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function star(x,y,s){ctx.fillStyle='#b78a53';ctx.fillRect(x,y-s,1,s*2+1);ctx.fillRect(x-s,y,s*2+1,1)}
+function background(){ctx.clearRect(0,0,240,166);[[39,67,3],[191,38,3],[198,105,2],[49,122,2],[64,32,1],[180,135,1]].forEach(v=>star(...v));}
+const ink='#624b45', red='#af4b51', light='#d47877';
+function parcel(t=0){
+ background();ctx.save();ctx.translate(0,Math.max(0,t-.48)*180);
+ const top=[[58,69],[131,49],[184,71],[113,94]],front=[[58,69],[113,94],[113,139],[59,112]],side=[[113,94],[184,71],[182,116],[113,139]];
+ for(const [face,base,grain] of [[front,'#d8ad7a','#c59867'],[side,'#c49766','#ad8055'],[top,'#edca96','#dbb684']]){
+ poly(face,base,ink);ctx.save();ctx.clip();
+ for(let y=45;y<142;y+=5)for(let x=51+(y%7);x<188;x+=9){ctx.fillStyle=grain;ctx.fillRect(x,y,2,1)}
+ ctx.restore()}
+ line(60,69,112,92,'#f6d9ad');line(114,95,181,73,'#e8bd8f');
+ ctx.save();ctx.globalAlpha=Math.max(0,1-t*2);ctx.translate(-t*38,-t*20);
+ poly([[78,78],[89,83],[161,61],[149,56]],red,ink);poly([[78,78],[89,83],[89,127],[78,122]],red,ink);
+ poly([[92,60],[106,56],[157,80],[142,85]],light,ink);poly([[142,85],[157,80],[155,125],[142,130]],red,ink);
+ // Folded ribbon loops, tails and knot
+ poly([[117,67],[102,62],[89,49],[88,39],[94,36],[101,38],[115,51],[122,64]],red,ink);
+ poly([[115,61],[97,51],[93,41],[98,42]],'#f2b4a1');
+ poly([[119,65],[125,48],[142,34],[151,34],[154,40],[149,52],[135,62]],red,ink);
+ poly([[126,59],[139,44],[149,38],[147,46],[138,54]],'#f2b4a1');
+ poly([[117,65],[114,78],[102,91],[103,82],[95,82]],light,ink);poly([[121,65],[134,69],[146,67],[143,73],[149,76],[133,78],[120,71]],red,ink);
+ poly([[115,61],[122,59],[127,65],[123,71],[116,70]],light,ink);
+ ctx.restore();
+ ctx.save();ctx.translate(131,82);ctx.rotate(-.19);line(-8,-13,0,2,ink);poly([[-3,0],[20,0],[20,16],[-4,16],[-8,9],[-8,5]],'#fff5dc',ink);ctx.fillStyle=ink;ctx.fillRect(-5,6,2,2);ctx.font='italic 8px Georgia';ctx.fillText('for you',-1,10);ctx.restore();ctx.restore();
+}
+function sweater(){
+ background();
+ const shape=[[96,36],[108,32],[131,32],[145,37],[157,42],[183,106],[163,116],[148,85],[150,131],[143,137],[96,137],[89,132],[91,82],[76,115],[55,105],[80,45]];
+ poly(shape,'#aa4c54','#68373e');ctx.save();ctx.clip();
+ for(let y=36;y<139;y+=5)for(let x=53;x<185;x+=5){line(x,y,x+1,y+2,'#bb6266');line(x+1,y+2,x+3,y,'#98464d')}
+ for(let y of [53,71]){line(60,y,180,y,'#efd1b2',2)}
+ for(let x=57;x<185;x+=12)poly([[x,62],[x+4,56],[x+8,62],[x+4,68]],'#f1d6bb');
+ // Broad highlights and narrow folds follow the ribs of the knit.
+ const folds=ctx.createLinearGradient(55,90,181,81);
+ for(const [stop,color] of [[0,'#54263050'],[.15,'#ffe6b91a'],[.29,'#4c202941'],[.36,'#fff2d524'],[.53,'#fff2d508'],[.68,'#56252c38'],[.76,'#4c20294a'],[.87,'#ffebc61c'],[1,'#51222d48']])folds.addColorStop(stop,color);
+ ctx.fillStyle=folds;ctx.fillRect(53,30,132,110);
+ ctx.restore();poly([[105,33],[111,40],[118,44],[125,44],[133,39],[137,34],[131,31],[109,30]],'#743d44',ink);
+ line(92,127,148,127,'#7d3c44',2);for(let x=94;x<148;x+=4)line(x,130,x,135,'#793e47');
+ poly([[157,97],[159,94],[162,94],[164,97],[166,94],[169,94],[171,97],[170,100],[164,107],[158,101]],'#ffe5d2','#7a4145')
+}
+function render(){
+ const wrapped=state==='wrapped',letter=state==='note';
+ document.querySelector('#title').innerHTML=wrapped?'A little something<br><em>for you.</em>':letter?'A note from<br><em>my sleeve.</em>':'One sweater,<br><em>all yours.</em>';
+ stage.classList.toggle('letter',letter);stage.classList.toggle('revealed',state==='sweater');
+ note.hidden=!letter;hit.hidden=letter;canvas.style.visibility=letter?'hidden':'visible';
+ hit.classList.toggle('heart',!wrapped);hit.setAttribute('aria-label',wrapped?'Unwrap your present':'Read the sleeve heart');
+ document.querySelector('#caption').textContent=wrapped?'I wrapped this one just for you.':letter?'P.S. You can borrow this one forever.':'There’s a note in the heart on your sleeve.';
+ action.textContent=wrapped?'Unwrap my gift':letter?'Wrap it again':'Read my note';
+ if(wrapped)parcel();else sweater()
+}
+function advance(){
+ if(busy)return;
+ if(state==='wrapped'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ busy=true;const start=performance.now();
+ function frame(now){const t=Math.min(1,(now-start)/650);parcel(t);if(t<1){requestAnimationFrame(frame)}else{busy=false;state='sweater';render();action.focus({preventScroll:true})}}
+ requestAnimationFrame(frame);return}
+ state=state==='wrapped'?'sweater':state==='sweater'?'note':'wrapped';render();action.focus({preventScroll:true})
+}
+action.onclick=hit.onclick=advance;render();
+</script></body></html>
